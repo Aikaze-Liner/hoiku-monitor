@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ほいくえん見守りアプリ (v2.4.1)</title>
+  <title>ほいくえん見守りアプリ (v2.4.3)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -68,7 +68,6 @@
     .history-item { font-size: 0.85rem; padding: 8px 10px; background: #f8fafc; border-radius: 8px; display: flex; gap: 10px; align-items: center; border-left: 4px solid #cbd5e1; }
     .history-item.alert { border-left-color: var(--danger); background: #fef2f2; font-weight: bold; }
     
-    /* ご意見用大型ボタン */
     .btn-feedback-large {
       width: 100%; background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; padding: 16px; border-radius: 16px;
       display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.2s;
@@ -105,7 +104,7 @@
   <div class="header-right">
     <div class="clock" id="clock">----年--月--日(--) --:--:--</div>
     <div style="display:flex; gap:6px;">
-      <button class="btn-update" onclick="toggleModal('updateModal')">📢 アプデ</button>
+      <button type="button" class="btn-update" onclick="toggleModal('updateModal')">📢 アプデ</button>
       <label class="dev-toggle" onclick="toggleDevMode()"><span>🔧 開発者</span></label>
     </div>
   </div>
@@ -116,7 +115,7 @@
     <div class="hero-icon" id="heroIcon">😊</div>
     <div class="hero-title" id="heroTitle">いま異常はありません</div>
     <div class="hero-sub" id="heroSub">すべて正常です</div>
-    <button class="btn-stop-sound" id="btnAck" onclick="acknowledgeAlert()" disabled>🔕 通知音を止めて「確認済み」にする</button>
+    <button type="button" class="btn-stop-sound" id="btnAck" onclick="acknowledgeAlert()" disabled>🔕 通知音を止めて「確認済み」にする</button>
   </div>
 
   <div class="card">
@@ -124,7 +123,7 @@
       <span>🚽 トイレ・水回りの見守り状態</span>
       <span style="font-size:0.75rem; color:var(--primary);">ボタンを押して切替</span>
     </div>
-    <button class="btn-big-mode mode-off" id="btnMode" onclick="toggleUsageMode()">
+    <button type="button" class="btn-big-mode mode-off" id="btnMode" onclick="toggleUsageMode()">
       <div class="mode-main-label">⏸️ いま：見守り OFF</div>
       <div class="mode-subtext">トイレ利用中（電気がついていても通知しません）</div>
       <div class="mode-tap-hint">👉 使い終わったらタップして「ON」にする</div>
@@ -134,7 +133,6 @@
   <div class="card">
     <div class="section-title">👀 各ばしょの今のようす</div>
     <div class="status-grid">
-      
       <!-- 園児立ち入り禁止区域 -->
       <div class="status-item" id="dangerZoneCard">
         <div class="status-header">
@@ -154,7 +152,7 @@
               <span id="pirBadge" class="state-off">CLEAR</span>
             </div>
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.75rem; background:#f1f5f9; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0;">
-              <span>センサー状態: <span id="pirConnState" style="font-weight:bold; color:var(--sub);">⚪️ 待機中</span></span>
+              <span>センサー状態: <span id="pirConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
               <span>最終検知: <span id="pirLastDetected">なし</span></span>
             </div>
           </div>
@@ -171,7 +169,7 @@
               <span id="lightLoc1" class="state-off">待機中 🌑</span>
             </div>
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.75rem; background:#f1f5f9; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0;">
-              <span>GAS通信: <span id="espConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
+              <span>マイコン通信: <span id="espConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
               <span>最終確認: <span id="espLastTime">--:--:--</span></span>
             </div>
           </div>
@@ -195,7 +193,7 @@
           <span class="status-emoji" id="audioEmoji">🤫</span>
           <div><div style="font-weight:bold;" id="audioText">マイク未接続</div></div>
         </div>
-        <button class="btn-mic" id="btnMicStart" onclick="startRealAudioTracking()">🎤 マイク検知を開始する</button>
+        <button type="button" class="btn-mic" id="btnMicStart" onclick="startRealAudioTracking()">🎤 マイク検知を開始する</button>
       </div>
     </div>
   </div>
@@ -208,7 +206,7 @@
   </div>
 
   <!-- 大型のご意見ボタン -->
-  <button class="btn-feedback-large" onclick="toggleModal('feedbackModal')">
+  <button type="button" class="btn-feedback-large" onclick="toggleModal('feedbackModal')">
     <span class="feedback-icon">💬</span>
     <div class="feedback-text">
       <div class="feedback-title">ご意見・ご要望はこちら</div>
@@ -220,36 +218,87 @@
     <div class="section-title" style="color:#38bdf8;">🛠️ 実験検証・ステータス詳細 (担当5)</div>
     <div class="dev-status-box" id="devStatusBox">読込中...</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-      <button class="btn-dev" style="border-color:#ef4444; color:#fca5a5;" onclick="simDangerZone()">⛔ 禁止区域 立ち入り発火</button>
-      <button class="btn-dev" onclick="simForgotLight()">⚠️ トイレ消し忘れ発火</button>
-      <button class="btn-dev" onclick="simForgotWater()">⚠️ 水道出しっぱなし発火</button>
-      <button class="btn-dev" style="background:#0284c7;" onclick="enableAndTestBgNotify()">📲 5秒後 通知テスト</button>
+      <button type="button" class="btn-dev" style="border-color:#ef4444; color:#fca5a5;" onclick="simDangerZone()">⛔ 禁止区域 立ち入り発火</button>
+      <button type="button" class="btn-dev" onclick="simForgotLight()">⚠️ トイレ消し忘れ発火</button>
+      <button type="button" class="btn-dev" onclick="simForgotWater()">⚠️ 水道出しっぱなし発火</button>
+      <button type="button" class="btn-dev" style="background:#0284c7;" onclick="enableAndTestBgNotify()">📲 5秒後 通知テスト</button>
     </div>
   </div>
 </main>
 
 <!-- アプデ履歴モーダル -->
-<div class="modal-overlay" id="updateModal">
+<div class="modal-overlay" id="updateModal" onclick="if(event.target===this) toggleModal('updateModal')">
   <div class="modal-content">
     <h2 style="margin-bottom:16px;">📢 アップデート履歴</h2>
     <div class="patch-note">
-      <h3><span>v2.4.1</span><span class="patch-badge">最新</span></h3>
+      <h3><span>v2.4.3</span><span class="patch-badge">最新</span></h3>
       <ul>
-        <li><b>UI改善とバグ修正:</b> ご意見ボタンを画面下部に大きく配置しました。また、アプリ起動直後に前回の状態が残っていて一瞬アラートが鳴ってしまう問題を修正しました。</li>
+        <li><b>起動時の表示と動作の改善:</b> アプリを開いた直後に、過去の検知履歴が残って驚かせてしまう警告表示が出ないよう改善しました。</li>
+        <li><b>機器の電源状態の正確な表示:</b> センサー側の電源が入っていないときは、正しく「未接続（電源OFF）」と表示されるようになりました。</li>
+        <li><b>お知らせ画面の修正:</b> 画面右上の「📢 アプデ」ボタンを押したときに、更新履歴が正しく開くよう修正しました。</li>
       </ul>
     </div>
-    <button class="btn-close" onclick="toggleModal('updateModal')">閉じる</button>
+    <div class="patch-note">
+      <h3><span>v2.4.1</span></h3>
+      <ul>
+        <li><b>画面の使いやすさ改善:</b> ご意見ボタンを画面下部に大きく配置しました。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v2.4.0</span></h3>
+      <ul>
+        <li><b>ご意見・ご要望フォームの追加:</b> アプリ画面上から直接フィードバックを送信し、Googleスプレッドシートへ自動記録する機能を追加しました。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v2.3.0</span></h3>
+      <ul>
+        <li><b>人感センサー（2台目ESP32）との連携を追加:</b> 既存の照度センサー回路とは別系統の人感センサーシステムを統合しました。</li>
+        <li><b>「園児立ち入り禁止区域（危ない場所）」の新設:</b> 見守りスイッチのON/OFFに関わらず人を検知すると即座に警報が鳴る常時監視に対応しました。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v2.2.1</span></h3>
+      <ul>
+        <li><b>UIレイアウトの最適化:</b> 電気と水道のステータスを縦に広げて見やすく改善。</li>
+        <li><b>通信状態の可視化と開発者モニター:</b> ESP32との通信状態表示と、開発者用の厳密な内部変数モニターを追加。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v2.2.0</span></h3>
+      <ul>
+        <li><b>照度センサー連携とサブアラーム:</b> 光センサーと連動し、主アラーム後に消すまで鳴り続けるサブアラームを追加。スイッチのON/OFF表示を改善。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v1.2.x</span></h3>
+      <ul>
+        <li><b>GAS通信化:</b> Google Apps Script (GAS) 経由での安定した定期通信に変更。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v1.1.x</span></h3>
+      <ul>
+        <li><b>マイク連動・天気など:</b> スマホマイクを使った1秒間隔の音声判定、八王子市の天気表示、複数場所の枠組みを追加。</li>
+      </ul>
+    </div>
+    <div class="patch-note" style="border:none; margin-bottom:0; padding-bottom:0;">
+      <h3><span>v1.0.0</span></h3>
+      <ul>
+        <li><b>初期ベータ公開:</b> Web技術を使ったアプリ化(PWA)、バックグラウンドOS通知の基礎を実装。</li>
+      </ul>
+    </div>
+    <button type="button" class="btn-close" onclick="toggleModal('updateModal')">閉じる</button>
   </div>
 </div>
 
 <!-- ご意見・ご要望モーダル -->
-<div class="modal-overlay" id="feedbackModal">
+<div class="modal-overlay" id="feedbackModal" onclick="if(event.target===this) toggleModal('feedbackModal')">
   <div class="modal-content">
     <h2 style="font-size:1.15rem; margin-bottom:10px; color:var(--text);">💬 ご意見・ご要望フォーム</h2>
     <p style="font-size:0.8rem; color:var(--sub); margin-bottom:14px; line-height:1.4;">
       展示をご覧いただきありがとうございます！アプリの使いやすさや改善案など、率直なご感想をお聞かせください。
     </p>
-
     <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
       <div>
         <label style="font-size:0.75rem; font-weight:bold; color:var(--sub); display:block; margin-bottom:4px;">お名前・所属（任意）</label>
@@ -260,16 +309,17 @@
         <textarea id="fbBody" rows="4" placeholder="ここに入力してください..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.85rem; resize:vertical; box-sizing:border-box;"></textarea>
       </div>
     </div>
-
     <div style="display:flex; gap:8px;">
-      <button class="btn-close" style="margin-top:0; background:#94a3b8; flex:1;" onclick="toggleModal('feedbackModal')">キャンセル</button>
-      <button id="btnSendFeedback" class="btn-close" style="margin-top:0; background:var(--primary); flex:2;" onclick="submitFeedback()">送信する 🚀</button>
+      <button type="button" class="btn-close" style="margin-top:0; background:#94a3b8; flex:1;" onclick="toggleModal('feedbackModal')">キャンセル</button>
+      <button type="button" id="btnSendFeedback" class="btn-close" style="margin-top:0; background:var(--primary); flex:2;" onclick="submitFeedback()">送信する 🚀</button>
     </div>
   </div>
 </div>
 
 <script>
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 
   const state = { isInUse: true, alertActive: false };
 
@@ -280,9 +330,9 @@
   let currentPirState = "DANGER_OFF";
   let lastPirState = "DANGER_OFF";
   let hardwareLightTimer = null;
-  let isFirstFetch = true; // 初回読み込みフラグ（起動時アラート防止用）
+  let isFirstFetch = true;
+  const SENSOR_TIMEOUT_MS = 30000; // 30秒以上通信がなければ未接続（電源OFF）扱い
 
-  // --- 音声関連 ---
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   const audioCtx = new AudioContext();
   let subAlarmInterval = null;
@@ -333,7 +383,6 @@
     if (subAlarmInterval) { clearInterval(subAlarmInterval); subAlarmInterval = null; }
   }
 
-  // --- GAS連携 ---
   const gasUrl = "https://script.google.com/macros/s/AKfycby2zjdxpoYufVbzLhNkcAVZFqA1bOsAOFAVe4wZSpjsOlrcPqFMyc_MqlH2RoYxQnIe/exec";
 
   setInterval(async () => {
@@ -343,10 +392,17 @@
       dbgGasRaw = rawText;
       dbgGasStatus = "200 OK";
 
+      let lightUpdatedAt = 0;
+      let pirUpdatedAt = 0;
+      let serverTime = Date.now();
+
       if (rawText.startsWith("{")) {
         const data = JSON.parse(rawText);
         currentLightState = data.light || "LIGHT_OFF";
         currentPirState = data.pir || "DANGER_OFF";
+        lightUpdatedAt = Number(data.lightUpdatedAt || 0);
+        pirUpdatedAt = Number(data.pirUpdatedAt || 0);
+        if (data.serverTime) serverTime = Number(data.serverTime);
       } else {
         currentLightState = rawText;
       }
@@ -354,15 +410,29 @@
       const t = new Date();
       const timeStr = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`;
 
-      document.getElementById("espConnState").innerHTML = "🔵 通信OK";
-      document.getElementById("espConnState").style.color = "var(--safe)";
-      document.getElementById("espLastTime").textContent = timeStr;
-      document.getElementById("pirConnState").innerHTML = "🔵 監視中";
-      document.getElementById("pirConnState").style.color = "var(--safe)";
+      const isLightOnline = lightUpdatedAt > 0 && (serverTime - lightUpdatedAt) <= SENSOR_TIMEOUT_MS;
+      const isPirOnline = pirUpdatedAt > 0 && (serverTime - pirUpdatedAt) <= SENSOR_TIMEOUT_MS;
 
-      // ① 人感センサー（立ち入り禁止区域）の判定
+      if (isLightOnline) {
+        document.getElementById("espConnState").innerHTML = "🔵 通信OK";
+        document.getElementById("espConnState").style.color = "var(--safe)";
+        document.getElementById("espLastTime").textContent = timeStr;
+      } else {
+        document.getElementById("espConnState").innerHTML = "⚪️ 未接続（電源OFF）";
+        document.getElementById("espConnState").style.color = "var(--sub)";
+        document.getElementById("espLastTime").textContent = lightUpdatedAt > 0 ? "通信途絶" : "--:--:--";
+      }
+
+      if (isPirOnline) {
+        document.getElementById("pirConnState").innerHTML = "🔵 監視中";
+        document.getElementById("pirConnState").style.color = "var(--safe)";
+      } else {
+        document.getElementById("pirConnState").innerHTML = "⚪️ 未接続（電源OFF）";
+        document.getElementById("pirConnState").style.color = "var(--sub)";
+      }
+
       const dangerCard = document.getElementById("dangerZoneCard");
-      if (currentPirState === "DANGER_ON") {
+      if (isPirOnline && currentPirState === "DANGER_ON") {
         dangerCard.classList.add("danger-zone-active");
         document.getElementById("pirEmoji").textContent = "🚨";
         document.getElementById("pirText").textContent = "危険！立ち入りを検知しました！";
@@ -371,19 +441,8 @@
         document.getElementById("pirBadge").className = "state-danger";
         document.getElementById("pirLastDetected").textContent = timeStr;
 
-        if (lastPirState !== "DANGER_ON") {
-          if (!isFirstFetch) {
-            // 通常のアラート発火（音＋通知）
-            triggerAlert("立ち入り禁止区域に誰かが入りました！", "危ない場所の人感センサーが反応しました！すぐ確認してください！");
-          } else {
-            // 初回読み込み時のゴーストアラート対策（UIだけ同期して音は鳴らさない）
-            state.alertActive = true;
-            document.getElementById("heroBanner").className = "hero-banner danger";
-            document.getElementById("heroIcon").textContent = "🚨";
-            document.getElementById("heroTitle").textContent = "前回からの立ち入り検知が残っています";
-            document.getElementById("heroSub").textContent = "安全が確認できたら通知を止めてください";
-            document.getElementById("btnAck").disabled = false;
-          }
+        if (lastPirState !== "DANGER_ON" && !isFirstFetch) {
+          triggerAlert("立ち入り禁止区域に誰かが入りました！", "危ない場所の人感センサーが反応しました！すぐ確認してください！");
         }
       } else {
         dangerCard.classList.remove("danger-zone-active");
@@ -394,11 +453,13 @@
         document.getElementById("pirBadge").className = "state-off";
       }
       
-      lastPirState = currentPirState;
-      isFirstFetch = false; // 初回処理完了
+      lastPirState = isPirOnline ? currentPirState : "DANGER_OFF";
+      isFirstFetch = false;
 
-      // ② 照度センサー（トイレの電気）の判定
-      if (currentLightState === "LIGHT_ON") {
+      if (!isLightOnline) {
+        document.getElementById("lightLoc1").textContent = "待機中 🌑";
+        document.getElementById("lightLoc1").className = "state-off";
+      } else if (currentLightState === "LIGHT_ON") {
         document.getElementById("lightLoc1").textContent = "ON 💡";
         document.getElementById("lightLoc1").className = "state-on";
       } else {
@@ -406,7 +467,7 @@
         document.getElementById("lightLoc1").className = "state-off";
       }
 
-      if (!state.isInUse) {
+      if (!state.isInUse && isLightOnline) {
         if (currentLightState === "LIGHT_ON") {
           if (!hardwareLightTimer && !state.alertActive) {
             addFriendlyHistory("💡 トイレの電気がつきました（5秒後に通知）");
@@ -420,7 +481,7 @@
             clearTimeout(hardwareLightTimer);
             hardwareLightTimer = null;
           }
-          if (state.alertActive && currentPirState !== "DANGER_ON") {
+          if (state.alertActive && !(isPirOnline && currentPirState === "DANGER_ON")) {
             acknowledgeAlert();
             addFriendlyHistory("🌑 電気が消えたため、警告を自動解除しました");
           }
@@ -435,7 +496,6 @@
     }
   }, 2000);
 
-  // --- ご意見・ご要望の送信処理 ---
   async function submitFeedback() {
     const nameInput = document.getElementById("fbName");
     const bodyInput = document.getElementById("fbBody");
@@ -463,12 +523,11 @@
     }
   }
 
-  // --- 開発者パネル ステータス更新 ---
   setInterval(() => {
     const box = document.getElementById("devStatusBox");
     box.textContent = `[システム制御変数]
-トイレ見守りON   : ${!state.isInUse}
-禁止区域監視     : 常時ON
+トイレ見守りON   : ${!state.isInUse} (false=利用中 / true=5秒監視)
+禁止区域監視     : 常時ON (見守りスイッチ非依存)
 アラート発動中   : ${state.alertActive}
 照度5秒タイマー  : ${hardwareLightTimer ? "カウント中" : "停止 (null)"}
 初回起動フラグ   : ${isFirstFetch}
@@ -477,10 +536,14 @@
 通信ステータス   : ${dbgGasStatus}
 ESP32#1 (照度)   : ${currentLightState}
 ESP32#2 (人感)   : ${currentPirState}
-GAS生レスポンス  : ${dbgGasRaw}`;
+GAS生レスポンス  : ${dbgGasRaw}
+
+[マイク音声解析値] (1秒周期)
+音量レベル(Vol)  : ${dbgAudioVol.toFixed(1)}
+低音域 / 高音域  : Low=${dbgAudioLow} / High=${dbgAudioHigh}
+AudioContext状態 : ${audioCtx.state}`;
   }, 1000);
 
-  // --- 天気・時計 ---
   async function fetchWeather() {
     try {
       const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6663&longitude=139.3318&current_weather=true&timezone=Asia%2FTokyo');
@@ -504,7 +567,10 @@ GAS生レスポンス  : ${dbgGasRaw}`;
   setInterval(updateClock, 1000);
   updateClock();
 
-  function toggleModal(id) { document.getElementById(id).classList.toggle("show"); }
+  function toggleModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("show");
+  }
   function toggleDevMode() { document.body.classList.toggle("dev-mode"); }
 
   function addFriendlyHistory(text, isAlert = false) {
@@ -529,8 +595,8 @@ GAS生レスポンス  : ${dbgGasRaw}`;
     
     startAlarmSoundLoop();
 
-    if ('Notification' in window && Notification.permission === 'granted') {
-      navigator.serviceWorker.ready.then(reg => reg.showNotification(`🚨 ${title}`, { body: sub, icon: 'https://cdn-icons-png.flaticon.com/512/2991/2991148.png' }));
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(`🚨 ${title}`, { body: sub, icon: 'https://cdn-icons-png.flaticon.com/512/2991/2991148.png' })).catch(() => {});
     }
   }
 
@@ -543,6 +609,7 @@ GAS生レスポンス  : ${dbgGasRaw}`;
     document.getElementById("heroSub").textContent = "すべて正常です";
     document.getElementById("btnAck").disabled = true;
     addFriendlyHistory("🔕 通知音を止めてリセットしました");
+    fetch(`${gasUrl}?ack=pir`, { method: "GET", mode: "no-cors" }).catch(() => {});
   }
 
   function toggleUsageMode() {
@@ -571,7 +638,6 @@ GAS生レスポンス  : ${dbgGasRaw}`;
     }
   }
 
-  // --- マイク連携 ---
   let analyser, microphone;
   let isTracking = false;
   async function startRealAudioTracking() {
@@ -613,7 +679,6 @@ GAS生レスポンス  : ${dbgGasRaw}`;
     } catch (err) { alert("マイクの許可が得られませんでした。"); }
   }
 
-  // デモ・検証用発火関数
   function simDangerZone() {
     currentPirState = "DANGER_ON";
     document.getElementById("dangerZoneCard").classList.add("danger-zone-active");
