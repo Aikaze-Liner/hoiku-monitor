@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ほいくえん見守りアプリ (v2.4.3)</title>
+  <title>保育園見守りアプリ (v2.4.4)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -55,11 +55,11 @@
     .status-emoji { font-size: 1.8rem; }
     
     .multi-loc-list { display: flex; flex-direction: column; gap: 8px; width: 100%; font-size: 0.85rem; }
-    .loc-row { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .loc-row { display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); gap: 8px; }
     .loc-row-ext { flex-direction: column; align-items: stretch; gap: 6px; }
-    .loc-row .state-on { color: var(--warn); font-weight: bold; }
-    .loc-row .state-danger { color: var(--danger); font-weight: bold; }
-    .loc-row .state-off { color: var(--sub); font-weight: bold; }
+    .loc-row .state-on { color: var(--warn); font-weight: bold; white-space: nowrap; }
+    .loc-row .state-danger { color: var(--danger); font-weight: bold; white-space: nowrap; }
+    .loc-row .state-off { color: var(--sub); font-weight: bold; white-space: nowrap; }
     
     .btn-mic { background: #10b981; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; width: 100%; margin-top: 10px; cursor: pointer; }
     .btn-mic.active { background: #e2e8f0; color: #64748b; cursor: default; }
@@ -98,7 +98,7 @@
 
 <header>
   <div class="header-left">
-    <div class="app-title">📛 ほいくえん見守り</div>
+    <div class="app-title">📛 保育園見守り</div>
     <div class="weather-widget" id="weatherWidget">☁️ 天気取得中...</div>
   </div>
   <div class="header-right">
@@ -113,7 +113,7 @@
 <main>
   <div class="hero-banner safe" id="heroBanner">
     <div class="hero-icon" id="heroIcon">😊</div>
-    <div class="hero-title" id="heroTitle">いま異常はありません</div>
+    <div class="hero-title" id="heroTitle">現在、異常はありません</div>
     <div class="hero-sub" id="heroSub">すべて正常です</div>
     <button type="button" class="btn-stop-sound" id="btnAck" onclick="acknowledgeAlert()" disabled>🔕 通知音を止めて「確認済み」にする</button>
   </div>
@@ -124,35 +124,35 @@
       <span style="font-size:0.75rem; color:var(--primary);">ボタンを押して切替</span>
     </div>
     <button type="button" class="btn-big-mode mode-off" id="btnMode" onclick="toggleUsageMode()">
-      <div class="mode-main-label">⏸️ いま：見守り OFF</div>
+      <div class="mode-main-label">⏸️ 現在：見守り OFF</div>
       <div class="mode-subtext">トイレ利用中（電気がついていても通知しません）</div>
       <div class="mode-tap-hint">👉 使い終わったらタップして「ON」にする</div>
     </button>
   </div>
 
   <div class="card">
-    <div class="section-title">👀 各ばしょの今のようす</div>
+    <div class="section-title">👀 各場所の現在の様子</div>
     <div class="status-grid">
       <!-- 園児立ち入り禁止区域 -->
       <div class="status-item" id="dangerZoneCard">
         <div class="status-header">
-          <span>⛔ 園児立ち入り禁止区域（危ない場所）</span>
+          <span>⛔ 園児立ち入り禁止区域（危険な場所）</span>
           <span style="color:var(--danger);">※常時監視</span>
         </div>
         <div class="multi-loc-list">
           <div class="loc-row loc-row-ext">
-            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px;">
               <div class="status-main">
                 <span class="status-emoji" id="pirEmoji">🛡️</span>
                 <div>
                   <div style="font-weight:bold; font-size:1rem;" id="pirText">安全（立ち入りなし）</div>
-                  <div style="font-size:0.72rem; color:var(--sub);">人感センサーユニット (ESP32 #2)</div>
+                  <div style="font-size:0.72rem; color:var(--sub);">人感センサー</div>
                 </div>
               </div>
-              <span id="pirBadge" class="state-off">CLEAR</span>
+              <span id="pirBadge" class="state-off">異常なし</span>
             </div>
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.75rem; background:#f1f5f9; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0;">
-              <span>センサー状態: <span id="pirConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
+              <span>通信状態: <span id="pirConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
               <span>最終検知: <span id="pirLastDetected">なし</span></span>
             </div>
           </div>
@@ -161,15 +161,15 @@
       
       <!-- 電気 -->
       <div class="status-item">
-        <div class="status-header"><span>💡 電気（トイレは実機連動）</span></div>
+        <div class="status-header"><span>💡 電気（トイレはセンサー連動）</span></div>
         <div class="multi-loc-list">
           <div class="loc-row loc-row-ext">
             <div style="display:flex; justify-content:space-between; width:100%;">
-              <span>トイレ <span style="font-size:0.7rem; color:var(--primary);">(ESP32 #1 照度)</span></span>
+              <span>トイレ <span style="font-size:0.7rem; color:var(--primary);">（照度センサー）</span></span>
               <span id="lightLoc1" class="state-off">待機中 🌑</span>
             </div>
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.75rem; background:#f1f5f9; padding:4px 8px; border-radius:4px; border:1px solid #e2e8f0;">
-              <span>マイコン通信: <span id="espConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
+              <span>通信状態: <span id="espConnState" style="font-weight:bold; color:var(--sub);">⚪️ 未接続</span></span>
               <span>最終確認: <span id="espLastTime">--:--:--</span></span>
             </div>
           </div>
@@ -188,7 +188,7 @@
 
       <!-- 音 -->
       <div class="status-item">
-        <div class="status-header"><span>🎵 お部屋のようす（スマホマイク連動）</span></div>
+        <div class="status-header"><span>🎵 お部屋の様子（スマホマイク連動）</span></div>
         <div class="status-main">
           <span class="status-emoji" id="audioEmoji">🤫</span>
           <div><div style="font-weight:bold;" id="audioText">マイク未接続</div></div>
@@ -231,7 +231,14 @@
   <div class="modal-content">
     <h2 style="margin-bottom:16px;">📢 アップデート履歴</h2>
     <div class="patch-note">
-      <h3><span>v2.4.3</span><span class="patch-badge">最新</span></h3>
+      <h3><span>v2.4.4</span><span class="patch-badge">最新</span></h3>
+      <ul>
+        <li><b>分かりやすい日本語・漢字表記への改善:</b> 画面内の専門用語や英語表記をなくし、「通信状態」「人感センサー」「異常なし」など、どなたでも一目で理解できる表記に統一しました。</li>
+        <li><b>保育士さん向けの表記調整:</b> 「ばしょ」「ようす」などのひらがな表記を、業務画面として読みやすい漢字表記へ見直しました。</li>
+      </ul>
+    </div>
+    <div class="patch-note">
+      <h3><span>v2.4.3</span></h3>
       <ul>
         <li><b>起動時の表示と動作の改善:</b> アプリを開いた直後に、過去の検知履歴が残って驚かせてしまう警告表示が出ないよう改善しました。</li>
         <li><b>機器の電源状態の正確な表示:</b> センサー側の電源が入っていないときは、正しく「未接続（電源OFF）」と表示されるようになりました。</li>
@@ -329,6 +336,8 @@
   let currentLightState = "LIGHT_OFF";
   let currentPirState = "DANGER_OFF";
   let lastPirState = "DANGER_OFF";
+  let isLightOnline = false;
+  let isPirOnline = false;
   let hardwareLightTimer = null;
   let isFirstFetch = true;
   const SENSOR_TIMEOUT_MS = 30000; // 30秒以上通信がなければ未接続（電源OFF）扱い
@@ -385,7 +394,7 @@
 
   const gasUrl = "https://script.google.com/macros/s/AKfycby2zjdxpoYufVbzLhNkcAVZFqA1bOsAOFAVe4wZSpjsOlrcPqFMyc_MqlH2RoYxQnIe/exec";
 
-  setInterval(async () => {
+  async function pollGasStatus() {
     try {
       const response = await fetch(gasUrl);
       const rawText = (await response.text()).trim();
@@ -410,11 +419,11 @@
       const t = new Date();
       const timeStr = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`;
 
-      const isLightOnline = lightUpdatedAt > 0 && (serverTime - lightUpdatedAt) <= SENSOR_TIMEOUT_MS;
-      const isPirOnline = pirUpdatedAt > 0 && (serverTime - pirUpdatedAt) <= SENSOR_TIMEOUT_MS;
+      isLightOnline = lightUpdatedAt > 0 && (serverTime - lightUpdatedAt) <= SENSOR_TIMEOUT_MS;
+      isPirOnline = pirUpdatedAt > 0 && (serverTime - pirUpdatedAt) <= SENSOR_TIMEOUT_MS;
 
       if (isLightOnline) {
-        document.getElementById("espConnState").innerHTML = "🔵 通信OK";
+        document.getElementById("espConnState").innerHTML = "🔵 正常";
         document.getElementById("espConnState").style.color = "var(--safe)";
         document.getElementById("espLastTime").textContent = timeStr;
       } else {
@@ -424,7 +433,7 @@
       }
 
       if (isPirOnline) {
-        document.getElementById("pirConnState").innerHTML = "🔵 監視中";
+        document.getElementById("pirConnState").innerHTML = "🔵 正常（監視中）";
         document.getElementById("pirConnState").style.color = "var(--safe)";
       } else {
         document.getElementById("pirConnState").innerHTML = "⚪️ 未接続（電源OFF）";
@@ -437,19 +446,19 @@
         document.getElementById("pirEmoji").textContent = "🚨";
         document.getElementById("pirText").textContent = "危険！立ち入りを検知しました！";
         document.getElementById("pirText").style.color = "var(--danger)";
-        document.getElementById("pirBadge").textContent = "DANGER 🚨";
+        document.getElementById("pirBadge").textContent = "立ち入り検知 🚨";
         document.getElementById("pirBadge").className = "state-danger";
         document.getElementById("pirLastDetected").textContent = timeStr;
 
         if (lastPirState !== "DANGER_ON" && !isFirstFetch) {
-          triggerAlert("立ち入り禁止区域に誰かが入りました！", "危ない場所の人感センサーが反応しました！すぐ確認してください！");
+          triggerAlert("立ち入り禁止区域に誰かが入りました！", "危険な場所の人感センサーが反応しました！すぐ確認してください！");
         }
       } else {
         dangerCard.classList.remove("danger-zone-active");
         document.getElementById("pirEmoji").textContent = "🛡️";
         document.getElementById("pirText").textContent = "安全（立ち入りなし）";
         document.getElementById("pirText").style.color = "var(--text)";
-        document.getElementById("pirBadge").textContent = "CLEAR";
+        document.getElementById("pirBadge").textContent = "異常なし";
         document.getElementById("pirBadge").className = "state-off";
       }
       
@@ -489,12 +498,17 @@
       }
     } catch (err) {
       dbgGasStatus = "ERROR";
+      isLightOnline = false;
+      isPirOnline = false;
       document.getElementById("espConnState").innerHTML = "🔴 通信エラー";
       document.getElementById("espConnState").style.color = "var(--danger)";
       document.getElementById("pirConnState").innerHTML = "🔴 通信エラー";
       document.getElementById("pirConnState").style.color = "var(--danger)";
     }
-  }, 2000);
+  }
+
+  pollGasStatus();
+  setInterval(pollGasStatus, 2000);
 
   async function submitFeedback() {
     const nameInput = document.getElementById("fbName");
@@ -534,8 +548,8 @@
 
 [GAS通信 / 2台のESP32状態]
 通信ステータス   : ${dbgGasStatus}
-ESP32#1 (照度)   : ${currentLightState}
-ESP32#2 (人感)   : ${currentPirState}
+ESP32#1 (照度)   : ${currentLightState} (Online=${isLightOnline})
+ESP32#2 (人感)   : ${currentPirState} (Online=${isPirOnline})
 GAS生レスポンス  : ${dbgGasRaw}
 
 [マイク音声解析値] (1秒周期)
@@ -605,7 +619,7 @@ AudioContext状態 : ${audioCtx.state}`;
     stopAlarmSoundLoop(); 
     document.getElementById("heroBanner").className = "hero-banner safe";
     document.getElementById("heroIcon").textContent = "😊";
-    document.getElementById("heroTitle").textContent = "いま異常はありません";
+    document.getElementById("heroTitle").textContent = "現在、異常はありません";
     document.getElementById("heroSub").textContent = "すべて正常です";
     document.getElementById("btnAck").disabled = true;
     addFriendlyHistory("🔕 通知音を止めてリセットしました");
@@ -621,14 +635,14 @@ AudioContext状態 : ${audioCtx.state}`;
       if (hardwareLightTimer) { clearTimeout(hardwareLightTimer); hardwareLightTimer = null; }
       if (state.alertActive) acknowledgeAlert();
       btn.className = "btn-big-mode mode-off";
-      btn.innerHTML = `<div class="mode-main-label">⏸️ いま：見守り OFF</div><div class="mode-subtext">トイレ利用中（電気がついていても通知しません）</div><div class="mode-tap-hint">👉 使い終わったらタップして「ON」にする</div>`;
+      btn.innerHTML = `<div class="mode-main-label">⏸️ 現在：見守り OFF</div><div class="mode-subtext">トイレ利用中（電気がついていても通知しません）</div><div class="mode-tap-hint">👉 使い終わったらタップして「ON」にする</div>`;
       addFriendlyHistory("⏸️ トイレ見守りを「OFF（利用中）」にしました");
     } else {
       btn.className = "btn-big-mode mode-on";
-      btn.innerHTML = `<div class="mode-main-label">👀 いま：見守り ON（監視中！）</div><div class="mode-subtext">電気が5秒間つきっぱなしになると警報が鳴ります</div><div class="mode-tap-hint">👉 トイレを使うときはタップして「OFF」にする</div>`;
+      btn.innerHTML = `<div class="mode-main-label">👀 現在：見守り ON（監視中！）</div><div class="mode-subtext">電気が5秒間つきっぱなしになると警報が鳴ります</div><div class="mode-tap-hint">👉 トイレを使うときはタップして「OFF」にする</div>`;
       addFriendlyHistory("👀 トイレ見守りを「ON（監視中）」にしました");
       
-      if (currentLightState === "LIGHT_ON" && !hardwareLightTimer) {
+      if (isLightOnline && currentLightState === "LIGHT_ON" && !hardwareLightTimer) {
         addFriendlyHistory("💡 電気がついているため5秒カウント開始");
         hardwareLightTimer = setTimeout(() => {
           hardwareLightTimer = null;
@@ -685,9 +699,9 @@ AudioContext状態 : ${audioCtx.state}`;
     document.getElementById("pirEmoji").textContent = "🚨";
     document.getElementById("pirText").textContent = "危険！立ち入りを検知しました！";
     document.getElementById("pirText").style.color = "var(--danger)";
-    document.getElementById("pirBadge").textContent = "DANGER 🚨";
+    document.getElementById("pirBadge").textContent = "立ち入り検知 🚨";
     document.getElementById("pirBadge").className = "state-danger";
-    triggerAlert("立ち入り禁止区域に誰かが入りました！", "危ない場所の人感センサーが反応しました！すぐ確認してください！");
+    triggerAlert("立ち入り禁止区域に誰かが入りました！", "危険な場所の人感センサーが反応しました！すぐ確認してください！");
   }
   function simForgotLight() {
     if (state.isInUse) toggleUsageMode();
