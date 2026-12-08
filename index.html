@@ -18,9 +18,19 @@
     body.dev-mode .dev-only { display: block !important; }
     
     header { background: #ffffff; border-bottom: 2px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
-    .header-left { display: flex; flex-direction: column; gap: 4px; }
+    .header-left { display: flex; flex-direction: column; gap: 3px; }
     .app-title { font-size: 1.05rem; font-weight: bold; display: flex; align-items: center; gap: 6px; }
-    .weather-widget { font-size: 0.75rem; color: var(--primary); font-weight: bold; background: #e0e7ff; padding: 3px 8px; border-radius: 6px; display: inline-block; width: fit-content; }
+    .app-version {
+      font-size: 0.65rem;
+      line-height: 1.25;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .app-version .ver-num { font-weight: bold; display: block; }
+    .weather-widget { font-size: 0.75rem; color: var(--primary); font-weight: bold; background: #e0e7ff; padding: 3px 8px; border-radius: 6px; display: inline-block; width: fit-content; margin-top: 2px; }
     .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .clock { font-size: 0.85rem; font-weight: bold; color: var(--text); font-variant-numeric: tabular-nums; }
     .btn-update { font-size: 0.7rem; background: #e0e7ff; color: #3730a3; padding: 4px 8px; border-radius: 99px; border: 1px solid #a5b4fc; cursor: pointer; font-weight: bold; }
@@ -99,6 +109,10 @@
 <header>
   <div class="header-left">
     <div class="app-title">📛 保育園見守り</div>
+    <div class="app-version" id="appVersionMeta" onclick="toggleModal('updateModal')" title="タップでアップデート履歴を表示">
+      <span class="ver-num" id="verNumText">Version 2.4.4</span>
+      <span id="verDateText">Update on 2026/12/08</span>
+    </div>
     <div class="weather-widget" id="weatherWidget">☁️ 天気取得中...</div>
   </div>
   <div class="header-right">
@@ -235,6 +249,7 @@
       <ul>
         <li><b>分かりやすい日本語・漢字表記への改善:</b> 画面内の専門用語や英語表記をなくし、「通信状態」「人感センサー」「異常なし」など、どなたでも一目で理解できる表記に統一しました。</li>
         <li><b>保育士さん向けの表記調整:</b> 「ばしょ」「ようす」などのひらがな表記を、業務画面として読みやすい漢字表記へ見直しました。</li>
+        <li><b>バージョン・更新日の表示:</b> 画面左上に現在のバージョンと更新日を表示し、最新版が開かれているか一目で確認できるようにしました（タップで更新履歴を開けます）。</li>
       </ul>
     </div>
     <div class="patch-note">
@@ -324,6 +339,12 @@
 </div>
 
 <script>
+  const APP_VERSION = "2.4.4";
+  const APP_UPDATED_ON = "2026/12/08";
+  document.title = `保育園見守りアプリ (v${APP_VERSION})`;
+  document.getElementById("verNumText").textContent = `Version ${APP_VERSION}`;
+  document.getElementById("verDateText").textContent = `Update on ${APP_UPDATED_ON}`;
+
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
@@ -539,7 +560,10 @@
 
   setInterval(() => {
     const box = document.getElementById("devStatusBox");
-    box.textContent = `[システム制御変数]
+    box.textContent = `[アプリ情報]
+Version          : ${APP_VERSION} (Update on ${APP_UPDATED_ON})
+
+[システム制御変数]
 トイレ見守りON   : ${!state.isInUse} (false=利用中 / true=5秒監視)
 禁止区域監視     : 常時ON (見守りスイッチ非依存)
 アラート発動中   : ${state.alertActive}
